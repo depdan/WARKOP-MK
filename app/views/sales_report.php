@@ -10,9 +10,16 @@ $dayNames = [
     'Fri' => 'Jumat',
     'Sat' => 'Sabtu',
 ];
-$startVal = $_GET['start'] ?? '';
-$endVal = $_GET['end'] ?? '';
+$rangeVal = $_GET['range'] ?? '';
+$startVal = $start ?? ($_GET['start'] ?? '');
+$endVal = $end ?? ($_GET['end'] ?? '');
+$isFiltered = ($rangeVal !== '' || $startVal !== '' || $endVal !== '');
+$periodTx = array_sum(array_map(fn($d) => (int)$d['order_count'], $dailyReport));
+$periodOmzet = array_sum(array_map(fn($d) => (float)$d['revenue'], $dailyReport));
+$periodExp = array_sum(array_map(fn($d) => (float)$d['expense'], $dailyReport));
+$periodNet = $periodOmzet - $periodExp;
 $netTotal = (float)($summary['revenue_total'] ?? 0) - (float)($summary['expenses_total'] ?? 0);
+$exportQuery = $rangeVal ? '&range=' . urlencode($rangeVal) : (($startVal ? '&start=' . urlencode($startVal) : '') . ($endVal ? '&end=' . urlencode($endVal) : ''));
 ?>
 
 <div class="ws-page-header ws-no-print">
@@ -21,22 +28,39 @@ $netTotal = (float)($summary['revenue_total'] ?? 0) - (float)($summary['expenses
     <p class="ws-page-sub">Pencatatan kas masuk/keluar, kulakan, transaksi hari ini, laba menu, dan jejak audit kasir.</p>
   </div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;">
-    <a href="<?= BASE_URL ?>/?page=sales-report&export=csv<?= $startVal ? '&start=' . urlencode($startVal) : '' ?><?= $endVal ? '&end=' . urlencode($endVal) : '' ?>" class="ws-btn ws-btn-outline-blue">Export CSV / Excel</a>
+    <a href="<?= BASE_URL ?>/?page=sales-report&export=excel<?= $exportQuery ?>" class="ws-btn ws-btn-outline-blue">Export Excel (.xls)</a>
     <button type="button" onclick="window.print()" class="ws-btn ws-btn-secondary">Cetak Laporan</button>
     <a href="<?= BASE_URL ?>/" class="ws-btn ws-btn-primary">+ Transaksi Kasir</a>
   </div>
 </div>
 
 <!-- Date Filter Form -->
-<form method="get" class="ws-filter-bar ws-no-print">
+<form method="get" class="ws-filter-bar ws-no-print" style="flex-direction:column;align-items:stretch;gap:10px;">
   <input type="hidden" name="page" value="sales-report">
+  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+    <span class="ws-form-label" style="margin:0 4px 0 0;">Rentang Cepat:</span>
+    <?php
+      $quickRanges = [
+        '1m' => 'Bulan Ini',
+        '2m' => '2 Bulan Terakhir',
+        '3m' => '3 Bulan Terakhir',
+        '6m' => '6 Bulan Terakhir',
+        '12m' => '12 Bulan Terakhir',
+      ];
+      foreach ($quickRanges as $rKey => $rLabel):
+        $isAct = ($rangeVal === $rKey);
+    ?>
+      <a href="<?= BASE_URL ?>/?page=sales-report&range=<?= $rKey ?>" class="ws-btn <?= $isAct ? 'ws-btn-primary' : 'ws-btn-secondary' ?>" style="padding:5px 11px;font-size:12px;"><?= e($rLabel) ?></a>
+    <?php endforeach; ?>
+    <a href="<?= BASE_URL ?>/?page=sales-report" class="ws-btn <?= ($rangeVal === '' && !$startVal && !$endVal) ? 'ws-btn-primary' : 'ws-btn-secondary' ?>" style="padding:5px 11px;font-size:12px;">Semua</a>
+  </div>
   <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-    <label class="ws-form-label" style="margin:0;">Periode:</label>
+    <label class="ws-form-label" style="margin:0;">Custom Tanggal:</label>
     <input type="date" name="start" class="ws-mini-input" style="width:auto;" value="<?= e($startVal) ?>">
     <span style="color:#6b7280;font-size:12px;">s/d</span>
     <input type="date" name="end" class="ws-mini-input" style="width:auto;" value="<?= e($endVal) ?>">
     <button type="submit" class="ws-btn ws-btn-primary" style="padding:6px 13px;font-size:12.5px;">Terapkan</button>
-    <?php if ($startVal || $endVal): ?>
+    <?php if ($rangeVal || $startVal || $endVal): ?>
       <a href="<?= BASE_URL ?>/?page=sales-report" class="ws-btn ws-btn-secondary" style="padding:6px 12px;font-size:12.5px;">Reset</a>
     <?php endif; ?>
   </div>
@@ -54,10 +78,16 @@ $netTotal = (float)($summary['revenue_total'] ?? 0) - (float)($summary['expenses
     Pengeluaran Hari Ini: <strong style="color:#dc2626;"><?= formatRp($summary['expenses_today'] ?? 0) ?></strong>
   </span>
   <span class="ws-kpi-chip" style="padding:9px 14px;font-size:13px;">
-    Total Omzet (<?= (int)($summary['orders_total'] ?? 0) ?> nota): <strong style="color:#2563eb;"><?= formatRp($summary['revenue_total'] ?? 0) ?></strong>
+    <?= $isFiltered ? 'Omzet Periode' : 'Total Omzet' ?> (<?= $isFiltered ? $periodTx : (int)($summary['orders_total'] ?? 0) ?> nota):
+    <strong style="color:#15469b;"><?= formatRp($isFiltered ? $periodOmzet : ($summary['revenue_total'] ?? 0)) ?></strong>
   </span>
+  <?php if ($isFiltered): ?>
   <span class="ws-kpi-chip" style="padding:9px 14px;font-size:13px;">
-    Kas Bersih: <strong style="color:#059669;"><?= formatRp($netTotal) ?></strong>
+    Pengeluaran Periode: <strong style="color:#dc2626;"><?= formatRp($periodExp) ?></strong>
+  </span>
+  <?php endif; ?>
+  <span class="ws-kpi-chip" style="padding:9px 14px;font-size:13px;">
+    <?= $isFiltered ? 'Kas Bersih Periode' : 'Kas Bersih' ?>: <strong style="color:#059669;"><?= formatRp($isFiltered ? $periodNet : $netTotal) ?></strong>
   </span>
 </div>
 
@@ -160,7 +190,7 @@ $netTotal = (float)($summary['revenue_total'] ?? 0) - (float)($summary['expenses
       </div>
       <div class="col-md-2">
         <label class="ws-form-label">Nominal (Rp) *</label>
-        <input type="number" name="amount" class="ws-input" min="500" step="500" placeholder="50000" required>
+        <input type="text" inputmode="numeric" name="amount" class="ws-input ws-money-input" placeholder="Contoh: 50.000" required>
       </div>
       <div class="col-md-1">
         <button type="submit" class="ws-btn ws-btn-primary" style="width:100%;height:39px;">Catat</button>

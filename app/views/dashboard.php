@@ -88,7 +88,7 @@ require __DIR__ . '/layout/header.php';
         $isLow = $stockQty <= (float)$p['min_stock'];
         $isPopular = in_array($pid, $popularIds ?? [], true);
         $sellPrice = (float)$p['sell_price'];
-        $svg = productIllustrationSvg($p['name'], $p['category_name'] ?? '');
+        $svg = productIllustrationSvg($p['name'], $p['category_name'] ?? '', $pid);
       ?>
       <article
         class="ws-product-card <?= $isOut ? 'is-out' : '' ?>"
@@ -191,7 +191,7 @@ require __DIR__ . '/layout/header.php';
         </div>
         <div class="ws-summary-row">
           <span>Diskon (Rp)</span>
-          <input type="number" name="discount" id="wsDiscountInput" class="ws-inline-num" min="0" step="500" value="0">
+          <input type="text" inputmode="numeric" name="discount" id="wsDiscountInput" class="ws-inline-num ws-money-input" value="0">
         </div>
         <div class="ws-summary-divider"></div>
         <div class="ws-summary-total">
@@ -217,28 +217,12 @@ require __DIR__ . '/layout/header.php';
             <span class="ws-method-sub">Scan cepat</span>
           </span>
         </button>
-
-        <button type="button" class="ws-method-card" data-method="Transfer">
-          <span class="ws-method-dot">TF</span>
-          <span>
-            <span class="ws-method-label" style="display:block;">Transfer</span>
-            <span class="ws-method-sub">Bank / ATM</span>
-          </span>
-        </button>
-
-        <button type="button" class="ws-method-card" data-method="E-Wallet">
-          <span class="ws-method-dot">EW</span>
-          <span>
-            <span class="ws-method-label" style="display:block;">E-Wallet</span>
-            <span class="ws-method-sub">GoPay / OVO</span>
-          </span>
-        </button>
       </div>
 
       <div id="wsCashBox" class="ws-cash-box">
         <div class="ws-summary-row" style="margin-bottom:6px;">
           <label for="wsCashPaidInput" style="font-weight:600;color:#1f2937;">Uang Diterima</label>
-          <input type="number" name="cash_paid" id="wsCashPaidInput" class="ws-inline-num" min="0" step="1000" placeholder="Uang pas">
+          <input type="text" inputmode="numeric" name="cash_paid" id="wsCashPaidInput" class="ws-inline-num ws-money-input" placeholder="Uang pas">
         </div>
         <div class="ws-quick-cash" id="wsQuickCashBtns">
           <button type="button" class="ws-qcash-btn" data-cash="exact">Pas</button>
@@ -308,13 +292,11 @@ require __DIR__ . '/layout/header.php';
             <select name="payment_method" id="pbMethod" class="ws-select">
               <option value="Tunai">Tunai</option>
               <option value="QRIS">QRIS</option>
-              <option value="Transfer">Transfer</option>
-              <option value="E-Wallet">E-Wallet</option>
             </select>
           </div>
           <div>
             <label class="ws-form-label" for="pbCashPaid">Uang Tunai Diterima (opsional, kosong = uang pas)</label>
-            <input type="number" name="cash_paid" id="pbCashPaid" class="ws-input" min="0" step="1000" placeholder="Contoh: 50000">
+            <input type="text" inputmode="numeric" name="cash_paid" id="pbCashPaid" class="ws-input ws-money-input" placeholder="Contoh: 50.000">
           </div>
         </div>
         <div class="modal-footer">

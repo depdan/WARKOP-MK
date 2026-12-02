@@ -68,7 +68,7 @@
           <td><span class="ws-sku-code"><?= e($p['sku']) ?></span></td>
           <td>
             <div class="ws-prod-cell">
-              <span class="ws-prod-mini"><?= productIllustrationSvg($p['name'], $p['category_name'] ?? '') ?></span>
+              <span class="ws-prod-mini"><?= productIllustrationSvg($p['name'], $p['category_name'] ?? '', (int)$p['id']) ?></span>
               <div>
                 <div style="font-weight:700;color:#1f2937;"><?= e($p['name']) ?></div>
                 <div style="font-size:11.5px;color:#6b7280;">Satuan: <?= e($p['unit']) ?></div>
@@ -80,9 +80,29 @@
           <td class="ws-nowrap" style="font-weight:600;"><?= formatRp($p['cost_price']) ?></td>
           <td class="ws-nowrap" style="font-weight:700;color:#2563eb;"><?= formatRp($p['sell_price']) ?></td>
           <td>
-            <span class="ws-pill <?= $isLow ? 'ws-pill-warning' : 'ws-pill-success' ?>">
-              <?= formatQty($p['stock']) ?> <?= e($p['unit']) ?>
-            </span>
+            <div style="display:inline-flex;align-items:center;gap:6px;">
+              <?php if (user()['role'] === 'admin'): ?>
+                <form method="post" style="margin:0;">
+                  <input type="hidden" name="_csrf" value="<?= e(csrfToken()) ?>">
+                  <input type="hidden" name="action" value="adjust_stock">
+                  <input type="hidden" name="id" value="<?= (int)$p['id'] ?>">
+                  <input type="hidden" name="delta" value="-1">
+                  <button type="submit" class="ws-qty-btn" title="Kurangi 1 stok" style="width:24px;height:24px;font-size:14px;">−</button>
+                </form>
+              <?php endif; ?>
+              <span class="ws-pill <?= $isLow ? 'ws-pill-warning' : 'ws-pill-success' ?>">
+                <?= formatQty($p['stock']) ?> <?= e($p['unit']) ?>
+              </span>
+              <?php if (user()['role'] === 'admin'): ?>
+                <form method="post" style="margin:0;">
+                  <input type="hidden" name="_csrf" value="<?= e(csrfToken()) ?>">
+                  <input type="hidden" name="action" value="adjust_stock">
+                  <input type="hidden" name="id" value="<?= (int)$p['id'] ?>">
+                  <input type="hidden" name="delta" value="1">
+                  <button type="submit" class="ws-qty-btn" title="Tambah 1 stok" style="width:24px;height:24px;font-size:14px;">+</button>
+                </form>
+              <?php endif; ?>
+            </div>
             <div style="font-size:11px;color:#9ca3af;margin-top:3px;">Min: <?= formatQty($p['min_stock']) ?></div>
           </td>
           <td>
@@ -187,23 +207,21 @@
 
             <div class="col-md-4">
               <label class="ws-form-label">Modal / HPP</label>
-              <input type="number" name="cost_price" class="ws-input" min="0" step="100" value="<?= e((string)($editProduct['cost_price'] ?? 0)) ?>">
+              <input type="text" inputmode="numeric" name="cost_price" class="ws-input ws-money-input" value="<?= e((string)(int)round((float)($editProduct['cost_price'] ?? 0))) ?>">
             </div>
 
             <div class="col-md-4">
               <label class="ws-form-label">Harga Jual Menu</label>
-              <input type="number" name="sell_price" class="ws-input" min="0" step="100" value="<?= e((string)($editProduct['sell_price'] ?? 0)) ?>">
+              <input type="text" inputmode="numeric" name="sell_price" class="ws-input ws-money-input" value="<?= e((string)(int)round((float)($editProduct['sell_price'] ?? 0))) ?>">
             </div>
 
-            <?php if (!$editProduct): ?>
             <div class="col-md-6">
-              <label class="ws-form-label">Stok Porsi Awal</label>
-              <input type="number" name="stock" class="ws-input" min="0" step="1" value="20">
-              <div style="font-size:11.5px;color:#6b7280;margin-top:4px;">Setelah menu dibuat, penambahan porsi dilakukan lewat Restock Dapur.</div>
+              <label class="ws-form-label"><?= $editProduct ? 'Stok Porsi Saat Ini' : 'Stok Porsi Awal' ?></label>
+              <input type="number" name="stock" class="ws-input" min="0" step="1" value="<?= e((string)(int)round((float)($editProduct['stock'] ?? 20))) ?>">
+              <div style="font-size:11.5px;color:#6b7280;margin-top:4px;"><?= $editProduct ? 'Ubah angka untuk menyesuaikan stok langsung.' : 'Atau bisa ditambah/kurangi nanti lewat tombol + / −.' ?></div>
             </div>
-            <?php endif; ?>
 
-            <div class="col-md-<?= $editProduct ? '12' : '6' ?>">
+            <div class="col-md-6">
               <label class="ws-form-label">Minimum Porsi</label>
               <input type="number" name="min_stock" class="ws-input" min="0" step="1" value="<?= e((string)($editProduct['min_stock'] ?? 5)) ?>">
             </div>

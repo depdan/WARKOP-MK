@@ -17,11 +17,26 @@ class StockModel
             $params = ["%{$search}%", "%{$search}%"];
         }
 
-        $sql .= " ORDER BY p.is_active DESC, p.name ASC";
+        $catOrder = self::categoryOrderExpr('c.name');
+        $sql .= " ORDER BY p.is_active DESC, {$catOrder} ASC, p.name ASC";
 
         $stmt = db()->prepare($sql);
         $stmt->execute($params);
         return $stmt->fetchAll();
+    }
+
+    private static function categoryOrderExpr(string $col): string
+    {
+        return "CASE {$col}
+            WHEN 'Makanan' THEN 1
+            WHEN 'Minuman' THEN 2
+            WHEN 'Kopi' THEN 3
+            WHEN 'Minuman Rasa' THEN 4
+            WHEN 'Makanan Ringan' THEN 5
+            WHEN 'Kacang-Kacangan' THEN 6
+            WHEN 'Rokok' THEN 99
+            ELSE 50
+        END";
     }
 
     public static function findProduct(int $id): ?array
@@ -33,7 +48,8 @@ class StockModel
 
     public static function categories(): array
     {
-        return db()->query("SELECT * FROM categories ORDER BY name ASC")->fetchAll();
+        $catOrder = self::categoryOrderExpr('name');
+        return db()->query("SELECT * FROM categories ORDER BY {$catOrder} ASC, name ASC")->fetchAll();
     }
 
     public static function suppliers(): array
@@ -100,7 +116,8 @@ class StockModel
                 throw new RuntimeException('Produk tidak ditemukan.');
             }
 
-            // Stok tidak diedit melalui CRUD. Perubahan stok wajib melalui Mutasi Stok.
+            $newStock = array_key_exists('stock', $data) ? max(0.0, (float)$data['stock']) : (float)$old['stock'];
+
             $stmt = $pdo->prepare(
                 "UPDATE products SET
                     category_id = ?,
@@ -110,6 +127,7 @@ class StockModel
                     unit = ?,
                     cost_price = ?,
                     sell_price = ?,
+                    stock = ?,
                     min_stock = ?,
                     is_active = ?
                  WHERE id = ?"
@@ -123,10 +141,26 @@ class StockModel
                 $data['unit'],
                 $data['cost_price'],
                 $data['sell_price'],
+                $newStock,
                 $data['min_stock'],
                 $data['is_active'],
                 $id
             ]);
+
+            if (abs($newStock - (float)$old['stock']) > 0.0001) {
+                $mv = $pdo->prepare(
+                    "INSERT INTO stock_movements
+                    (product_id, type, quantity, stock_before, stock_after, note, user_id)
+                    VALUES (?, 'ADJUSTMENT', ?, ?, ?, 'Edit stok dari Kelola Produk', ?)"
+                );
+                $mv->execute([
+                    $id,
+                    $newStock - (float)$old['stock'],
+                    (float)$old['stock'],
+                    $newStock,
+                    $userId
+                ]);
+            }
 
             self::audit($userId, 'UPDATE', 'products', $id, $old, $data);
             $pdo->commit();

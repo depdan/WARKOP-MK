@@ -14,15 +14,10 @@
 
 <div class="ws-receipt-paper">
   <div style="text-align:center;">
-    <div style="display:inline-flex;align-items:center;gap:8px;margin-bottom:4px;">
-      <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-        <circle cx="16" cy="16" r="14" fill="#2563eb"/>
-        <path d="M16 2A14 14 0 0 1 30 16H16V2Z" fill="#93c5fd"/>
-        <circle cx="16" cy="16" r="5" fill="#FFFFFF"/>
-      </svg>
-      <span style="font-size:19px;font-weight:800;letter-spacing:-0.03em;color:#2563eb;">WARKOP <span style="color:#1f2937;">MK</span></span>
+    <div style="margin-bottom:6px;">
+      <img src="<?= BASE_URL ?>/assets/logo-warkop-mk.png" alt="Logo WARKOP MK" style="height:64px;width:auto;display:inline-block;object-fit:contain;">
     </div>
-    <div style="font-size:12px;color:#6b7280;">Kopi Tubruk, Indomie &amp; Camilan Hangat</div>
+    <div style="font-size:12px;color:#5b677d;font-weight:600;">Tempat Ngumpul &amp; Ngopi</div>
     <div style="font-size:11.5px;color:#9ca3af;margin-top:2px;">Buka Setiap Hari · 07.00 - 23.00 WIB</div>
     <?php $st = $order['status'] ?? 'PAID'; ?>
     <div style="margin-top:8px;">

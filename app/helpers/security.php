@@ -34,3 +34,13 @@ function getFlash(): ?array {
     unset($_SESSION['_flash']);
     return $flash;
 }
+
+function parseMoneyInput(mixed $val): float {
+    $raw = trim((string)$val);
+    if ($raw === '') {
+        return 0.0;
+    }
+    $clean = str_replace(['.', ' '], '', $raw);
+    $clean = str_replace(',', '.', $clean);
+    return max(0.0, (float)$clean);
+}

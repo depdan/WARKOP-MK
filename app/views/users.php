@@ -7,37 +7,41 @@
   </div>
 </div>
 
-<div class="ws-dashboard-grid ws-users-grid">
+<div style="display:grid;grid-template-columns:minmax(0,1fr);gap:20px;">
   <div class="ws-card" style="padding:20px;">
     <h3 style="font-size:15.5px;font-weight:700;margin:0 0 14px;">Tambah User Baru</h3>
     <form method="post">
       <input type="hidden" name="_csrf" value="<?= e(csrfToken()) ?>">
       <input type="hidden" name="action" value="create">
 
-      <div style="margin-bottom:12px;">
-        <label class="ws-form-label">Nama Lengkap</label>
-        <input name="name" class="ws-input" placeholder="Contoh: Kasir Malam" required>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="ws-form-label">Nama Lengkap</label>
+          <input name="name" class="ws-input" placeholder="Contoh: Kasir Malam" required>
+        </div>
+
+        <div class="col-md-6">
+          <label class="ws-form-label">Email</label>
+          <input type="email" name="email" class="ws-input" placeholder="nama@warkop.local" required>
+        </div>
+
+        <div class="col-md-6">
+          <label class="ws-form-label">Password</label>
+          <input type="password" name="password" class="ws-input" minlength="6" placeholder="Minimal 6 karakter" required>
+        </div>
+
+        <div class="col-md-6">
+          <label class="ws-form-label">Role</label>
+          <select name="role" class="ws-select">
+            <option value="user">User / Kasir</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
       </div>
 
-      <div style="margin-bottom:12px;">
-        <label class="ws-form-label">Email</label>
-        <input type="email" name="email" class="ws-input" placeholder="nama@warkop.local" required>
+      <div style="margin-top:16px;">
+        <button type="submit" class="ws-cta-full">Tambah User</button>
       </div>
-
-      <div style="margin-bottom:12px;">
-        <label class="ws-form-label">Password</label>
-        <input type="password" name="password" class="ws-input" minlength="6" placeholder="Minimal 6 karakter" required>
-      </div>
-
-      <div style="margin-bottom:16px;">
-        <label class="ws-form-label">Role</label>
-        <select name="role" class="ws-select">
-          <option value="user">User / Kasir</option>
-          <option value="admin">Admin</option>
-        </select>
-      </div>
-
-      <button type="submit" class="ws-cta-full">Tambah User</button>
     </form>
   </div>
 

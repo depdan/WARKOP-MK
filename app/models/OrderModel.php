@@ -23,7 +23,7 @@ class OrderModel
             ? $meta['order_type']
             : 'Dine In';
 
-        $allowedPayments = ['Tunai', 'QRIS', 'Transfer', 'E-Wallet'];
+        $allowedPayments = ['Tunai', 'QRIS'];
         $paymentMethod = in_array($meta['payment_method'] ?? '', $allowedPayments, true)
             ? $meta['payment_method']
             : 'Tunai';
@@ -194,7 +194,7 @@ class OrderModel
 
     public static function payOpenOrder(int $orderId, string $paymentMethod, float $cashPaidInput, int $userId): array
     {
-        $allowedPayments = ['Tunai', 'QRIS', 'Transfer', 'E-Wallet'];
+        $allowedPayments = ['Tunai', 'QRIS'];
         $method = in_array($paymentMethod, $allowedPayments, true) ? $paymentMethod : 'Tunai';
 
         $pdo = db();

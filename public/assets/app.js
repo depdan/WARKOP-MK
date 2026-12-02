@@ -2,6 +2,14 @@
   'use strict';
 
   const formatRp = (num) => 'Rp ' + Math.round(num).toLocaleString('id-ID');
+  const parseMoney = (val) => {
+    const digits = String(val || '').replace(/\D/g, '');
+    return digits ? parseInt(digits, 10) : 0;
+  };
+  const formatMoney = (num) => {
+    const n = Math.round(Number(num) || 0);
+    return n > 0 ? n.toLocaleString('id-ID') : '';
+  };
 
   // --------------------------------------------------------------------------
   // 1. SIDEBAR MOBILE DRAWER & TOPBAR POPOVERS
@@ -183,14 +191,14 @@
     }
 
     function updateTotals(subtotal) {
-      const disc = Math.min(Math.max(0, parseFloat((discountInput && discountInput.value) || '0') || 0), subtotal);
+      const disc = Math.min(Math.max(0, parseMoney(discountInput && discountInput.value)), subtotal);
       currentTotal = Math.max(0, subtotal - disc);
 
       if (sumSubtotal) sumSubtotal.textContent = formatRp(subtotal);
       if (sumTotal) sumTotal.textContent = formatRp(currentTotal);
 
       if (cashChange && cashPaidInput) {
-        const paid = parseFloat(cashPaidInput.value || '0') || 0;
+        const paid = parseMoney(cashPaidInput.value);
         if (paid <= 0) {
           cashChange.textContent = 'Uang pas';
           cashChange.style.color = '#6b7280';
@@ -405,7 +413,8 @@
       btn.addEventListener('click', () => {
         if (!cashPaidInput) return;
         const val = btn.dataset.cash;
-        cashPaidInput.value = val === 'exact' ? String(Math.round(currentTotal)) : val;
+        const num = val === 'exact' ? Math.round(currentTotal) : parseMoney(val);
+        cashPaidInput.value = num > 0 ? formatMoney(num) : '0';
         renderInvoicePanel();
       });
     });
@@ -628,4 +637,50 @@
       });
     }
   }
+
+  // --------------------------------------------------------------------------
+  // 8. AUTO-FORMAT HARGA / NOMINAL DENGAN TITIK RIBUAN (10.000)
+  // --------------------------------------------------------------------------
+  const moneyInputs = Array.from(document.querySelectorAll('.ws-money-input'));
+  moneyInputs.forEach((input) => {
+    const formatCurrent = () => {
+      const raw = input.value.trim();
+      if (!raw) return;
+      const digits = raw.replace(/\D/g, '');
+      if (!digits) {
+        input.value = '';
+        return;
+      }
+      const num = parseInt(digits, 10);
+      input.value = num === 0 ? '0' : num.toLocaleString('id-ID');
+    };
+
+    formatCurrent();
+
+    input.addEventListener('input', () => {
+      const prevLen = input.value.length;
+      const cursor = input.selectionStart || 0;
+      const digits = input.value.replace(/\D/g, '');
+      if (!digits) {
+        input.value = '';
+        return;
+      }
+      const num = parseInt(digits, 10);
+      const formatted = num === 0 ? '0' : num.toLocaleString('id-ID');
+      input.value = formatted;
+      const nextPos = Math.max(0, cursor + (formatted.length - prevLen));
+      if (typeof input.setSelectionRange === 'function') {
+        input.setSelectionRange(nextPos, nextPos);
+      }
+    });
+  });
+
+  document.querySelectorAll('form').forEach((form) => {
+    form.addEventListener('submit', () => {
+      form.querySelectorAll('.ws-money-input').forEach((input) => {
+        const digits = input.value.replace(/\D/g, '');
+        input.value = digits || (input.placeholder ? '' : '0');
+      });
+    });
+  });
 })();

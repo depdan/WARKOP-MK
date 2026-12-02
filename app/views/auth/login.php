@@ -1,13 +1,8 @@
 <?php require __DIR__ . '/../layout/header.php'; ?>
 
 <div class="ws-auth-card">
-  <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;">
-    <svg width="34" height="34" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <circle cx="16" cy="16" r="14" fill="#2563eb"/>
-      <path d="M16 2A14 14 0 0 1 30 16H16V2Z" fill="#93c5fd"/>
-      <circle cx="16" cy="16" r="5" fill="#FFFFFF"/>
-    </svg>
-    <span style="font-size:21px;font-weight:800;letter-spacing:-0.03em;color:#2563eb;">WARKOP <span style="color:#1f2937;">MK</span></span>
+  <div style="display:flex;justify-content:center;margin-bottom:18px;">
+    <img src="<?= BASE_URL ?>/assets/logo-warkop-mk.png" alt="Logo WARKOP MK" style="height:96px;width:auto;display:block;object-fit:contain;">
   </div>
 
   <h2 style="font-size:20px;font-weight:800;margin:0 0 4px;">Masuk ke Kasir Warkop</h2>

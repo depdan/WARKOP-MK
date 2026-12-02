@@ -10,8 +10,11 @@ $currentUser = user();
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title><?= e(APP_NAME) ?></title>
+<link rel="icon" type="image/png" href="<?= BASE_URL ?>/assets/logo-warkop-mk.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -24,13 +27,8 @@ $currentUser = user();
   <aside class="ws-sidebar" id="wsSidebar">
     <div>
       <div class="ws-sidebar-head">
-        <a class="ws-brand" href="<?= BASE_URL ?>/">
-          <svg class="ws-brand-mark" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <circle cx="16" cy="16" r="14" fill="#2563eb"/>
-            <path d="M16 2A14 14 0 0 1 30 16H16V2Z" fill="#93c5fd"/>
-            <circle cx="16" cy="16" r="5" fill="#FFFFFF"/>
-          </svg>
-          <span class="ws-brand-text">WARKOP <span>MK</span></span>
+        <a class="ws-brand" href="<?= BASE_URL ?>/" style="gap:10px;">
+          <img src="<?= BASE_URL ?>/assets/logo-warkop-mk.png" alt="WARKOP MK" style="height:44px;width:auto;display:block;object-fit:contain;">
         </a>
         <button type="button" class="ws-sidebar-close" id="wsSidebarClose" aria-label="Tutup menu">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>

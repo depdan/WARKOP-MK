@@ -23,8 +23,8 @@ class StockController
                         'sku' => trim($_POST['sku'] ?? ''),
                         'name' => trim($_POST['name'] ?? ''),
                         'unit' => trim($_POST['unit'] ?? 'pcs'),
-                        'cost_price' => (float)($_POST['cost_price'] ?? 0),
-                        'sell_price' => (float)($_POST['sell_price'] ?? 0),
+                        'cost_price' => parseMoneyInput($_POST['cost_price'] ?? 0),
+                        'sell_price' => parseMoneyInput($_POST['sell_price'] ?? 0),
                         'stock' => (float)($_POST['stock'] ?? 0),
                         'min_stock' => (float)($_POST['min_stock'] ?? 0),
                     ], user()['id']);
@@ -42,13 +42,24 @@ class StockController
                         'sku' => trim($_POST['sku'] ?? ''),
                         'name' => trim($_POST['name'] ?? ''),
                         'unit' => trim($_POST['unit'] ?? 'pcs'),
-                        'cost_price' => (float)($_POST['cost_price'] ?? 0),
-                        'sell_price' => (float)($_POST['sell_price'] ?? 0),
+                        'cost_price' => parseMoneyInput($_POST['cost_price'] ?? 0),
+                        'sell_price' => parseMoneyInput($_POST['sell_price'] ?? 0),
+                        'stock' => (float)($_POST['stock'] ?? 0),
                         'min_stock' => (float)($_POST['min_stock'] ?? 0),
                         'is_active' => (int)($_POST['is_active'] ?? 1),
                     ], user()['id']);
 
-                    flash('success', 'Produk berhasil diperbarui.');
+                    flash('success', 'Produk & stok berhasil diperbarui.');
+
+                } elseif ($action === 'adjust_stock') {
+                    $id = (int)($_POST['id'] ?? 0);
+                    $delta = (float)($_POST['delta'] ?? 0);
+                    if ($delta == 0.0) {
+                        throw new InvalidArgumentException('Jumlah perubahan stok tidak valid.');
+                    }
+                    $type = $delta > 0 ? 'IN' : 'OUT';
+                    StockModel::mutate($id, $type, abs($delta), 'Penyesuaian cepat dari Kelola Produk', (int)user()['id']);
+                    flash('success', $delta > 0 ? 'Stok berhasil ditambah.' : 'Stok berhasil dikurangi.');
 
                 } elseif ($action === 'delete') {
                     $id = (int)$_POST['id'];
@@ -116,10 +127,10 @@ class StockController
             );
         }
 
-        if (($_POST['action'] ?? '') === 'create'
+        if (in_array($_POST['action'] ?? '', ['create', 'update'], true)
             && (float)($_POST['stock'] ?? 0) < 0) {
             throw new InvalidArgumentException(
-                'Stok awal tidak boleh negatif.'
+                'Stok tidak boleh negatif.'
             );
         }
     }
