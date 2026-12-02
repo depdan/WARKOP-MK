@@ -23,27 +23,6 @@
 
     <button type="submit" class="ws-cta-full">Masuk ke Kasir</button>
   </form>
-
-  <div style="margin-top:20px;padding-top:16px;border-top:1px dashed #e2e4ea;">
-    <div style="font-size:11.5px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:0.04em;">Akun Demo Cepat</div>
-    <div class="ws-demo-grid">
-      <button type="button" class="ws-demo-btn" onclick="fillDemoLogin('user@warkop.local','password')">
-        <div style="font-size:12px;font-weight:700;color:#1f2937;">Kasir Warkop</div>
-        <div style="font-size:11px;color:#6b7280;">user@warkop.local</div>
-      </button>
-      <button type="button" class="ws-demo-btn" onclick="fillDemoLogin('admin@warkop.local','password')">
-        <div style="font-size:12px;font-weight:700;color:#1f2937;">Owner / Admin</div>
-        <div style="font-size:11px;color:#6b7280;">admin@warkop.local</div>
-      </button>
-    </div>
-  </div>
 </div>
-
-<script>
-function fillDemoLogin(email, pass) {
-  document.getElementById('loginEmail').value = email;
-  document.getElementById('loginPassword').value = pass;
-}
-</script>
 
 <?php require __DIR__ . '/../layout/footer.php'; ?>
